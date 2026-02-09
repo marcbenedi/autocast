@@ -1,9 +1,9 @@
 # autocast
 
-[![PyPI version](https://badge.fury.io/py/autocast.svg)](https://badge.fury.io/py/autocast)
+[![GitHub](https://img.shields.io/badge/github-%23121011.svg?logo=github&logoColor=white)](https://github.com/marcbenedi/autocast)
+[![PyPI version](https://badge.fury.io/py/acaster.svg)](https://badge.fury.io/py/acaster)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python Versions](https://img.shields.io/pypi/pyversions/autocast.svg)](https://pypi.org/project/autocast/)
-[![Downloads](https://static.pepy.tech/badge/autocast)](https://pepy.tech/project/autocast)
+[![Python Versions](https://img.shields.io/pypi/pyversions/acaster.svg)](https://pypi.org/project/acaster/)
 
 **Automatic type conversion for Python.**
 
@@ -14,18 +14,20 @@ It comes with built-in support for **NumPy**, **PyTorch**, **Open3D**, and **Ome
 ## 📦 Installation
 
 ```bash
-pip install autocast
+pip install acaster
 ```
 
 To install with support for all optional backends (PyTorch, Open3D, etc.):
 
 ```bash
-pip install "autocast[all]"
+pip install "acaster[all]"
 ```
 
 ## 🚀 Quick Start
-Basic Usage
-The core function is acast(object, target_type).
+
+### Basic Usage
+
+The core function is `acast(object, target_type)`.
 
 ```python
 import torch
@@ -42,19 +44,31 @@ print(type(array))
 # <class 'numpy.ndarray'>
 ```
 
-A more complex example: Building a Open3D Point Cloud directly from PyTorch `tensors` or Numpy `arrays` without having to manually convert them to Open3D `Vector3dVector`:
+### Advanced Usage (Open3D)
+
+Build an Open3D Point Cloud directly from PyTorch `tensors` or Numpy `arrays` without manually converting them to Open3D `Vector3dVector`:
 
 ```python
-rgb_image = torch.tensor(...) # H x W x 3
-predicted_pts = ... # N x 3 
+import open3d as o3d
+import torch
+from autocast import acast
+
+H, W = 448, 448
+rgb_image = torch.rand(H, W, 3) # H x W x 3
+predicted_pts = torch.rand(H * W, 3) # H * W x 3 
+
+# Cast a tuple of (points, colors) directly to a PointCloud
 pcd = acast((predicted_pts, rgb_image), o3d.geometry.PointCloud)
+
 print(type(pcd))
-# <class 'o3d.geometry.PointCloud'> 
-o3d.io.write_point_cloud(save_path, pcd)
+# <class 'open3d.cpu.pybind.geometry.PointCloud'> 
+
+# o3d.io.write_point_cloud("output.ply", pcd)
 ```
 
 ### Recursive Collection Handling
-autocast automatically handles nested lists and dictionaries.
+
+`autocast` automatically handles nested lists and dictionaries.
 
 ```python
 data = {
@@ -71,8 +85,8 @@ print(type(numpy_data['points']))
 ```
 
 ## 🛠 Features
-- **Graph-Based Casting**: Uses Breadth-First Search (BFS) to find conversion paths. If you have A -> B and B -> C, autocast can do A -> C automatically.
-- **Zero-Overhead Imports**: Backend modules (like torch or open3d) are only imported if they are installed in your environment.
+- **Graph-Based Casting**: Uses Breadth-First Search (BFS) to find conversion paths. If you have `A -> B` and `B -> C`, autocast can do `A -> C` automatically.
+- **Zero-Overhead Imports**: Backend modules (like `torch` or `open3d`) are only imported if they are installed in your environment.
 - **Extensible**: Register your own types and conversion functions easily.
 
 | From | To | Notes |
@@ -84,7 +98,8 @@ print(type(numpy_data['points']))
 | `omegaconf.ListConfig` | `list`/`dict` | Converts to native containers |
 
 ## 🧩 Extending autocast
-You can register your own casts using the add_acast function or the @acaster decorator.
+
+You can register your own casts using the `add_acast` function or the `@acaster` decorator.
 
 ### Option 1: The Decorator
 
@@ -123,12 +138,29 @@ print(acast("123", int)) # 123
 We welcome contributions! If you want to add support for a new library (e.g., Pandas, Polars, JAX), please submit a Pull Request.
 
 1. Fork the repository
-2. Create your feature branch (git checkout -b feature/new-cast)
+2. Create your feature branch (`git checkout -b feature/new-cast`)
 3. Commit your changes
 4. Push to the branch
 5. Open a Pull Request
 
 To run the tests, install `pytests` and run `python -m pytest`.
+
+### Publishing (Maintainers Only)
+
+To release a new version of `acaster`:
+
+1. Bump Version: Update `version = "x.y.z"` in `pyproject.toml`.
+2. Tag Release:
+```bash
+git tag v0.x.y
+git push origin --tags
+```
+3. Build & Upload:
+```bash
+rm -rf dist/
+python -m build
+twine upload dist/*
+```
 
 ## 📄 License
 Distributed under the MIT License. See [LICENSE](https://github.com/marcbenedi/autocast/blob/main/LICENSE) for more information.
