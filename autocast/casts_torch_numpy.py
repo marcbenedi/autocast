@@ -6,6 +6,11 @@ This module provides casting functions for converting between PyTorch tensors an
 
 from .core import add_acast, add_acast_if_supported
 
+add_acast_if_supported(
+    "numpy", "builtins", "ndarray", "float",
+    lambda x: float(x.item()) if x.size == 1 else float(x[0])
+)
+
 try:
     import numpy
     import torch
@@ -14,6 +19,6 @@ try:
         lambda x: x.detach().cpu().numpy()
     )
     add_acast(numpy.ndarray, torch.Tensor, torch.from_numpy)
-    add_acast(numpy.ndarray, float, lambda x: float(x.item()) if x.size == 1 else float(x[0]))
+    
 except ImportError:
     pass

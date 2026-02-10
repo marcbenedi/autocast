@@ -48,6 +48,27 @@ def __find_path__(from_type, to_type):
     return None
 
 
+def remove_acast(from_type, to_type):
+    """
+    Removes a registered cast function between two types.
+
+    Args:
+        from_type (type): The source type.
+        to_type (type): The target type.
+
+    Raises:
+        KeyError: If no cast exists between the specified types.
+
+    Examples:
+        >>> add_acast(int, str, lambda x: str(x))
+        >>> remove_acast(int, str)
+    """
+    if to_type in __g_mappings__[from_type]:
+        del __g_mappings__[from_type][to_type]
+        logger.debug(f"Removed acast from {from_type} to {to_type}")
+    else:
+        raise KeyError(f"No cast exists from {from_type} to {to_type}")
+
 def add_acast(from_type, to_type, function):
     """
     Registers a function that casts from one type to another.
@@ -105,7 +126,7 @@ def acaster(from_type, to_type):
     return decorator
 
 
-def acast(instance, *to_type_list, debug=False):
+def acast(instance, *to_type_list, debug=False, **kwargs):
     """
     Casts an instance to one of the target types using the shortest available path.
 
@@ -117,6 +138,7 @@ def acast(instance, *to_type_list, debug=False):
         *to_type_list (type): One or more target types. The function tries to cast
             to the first type for which a path exists.
         debug (bool, optional): If True, prints debug information about the casting path.
+        **kwargs: Additional keyword arguments passed to the casting functions.
 
     Returns:
         Any: The cast object.
@@ -154,7 +176,7 @@ def acast(instance, *to_type_list, debug=False):
 
                     # If mapping exists, use it
                     if s in __g_mappings__ and t in __g_mappings__[s]:
-                        instance = __g_mappings__[s][t](instance)
+                        instance = __g_mappings__[s][t](instance, **kwargs)
                         # continue
 
                     # If it's a parent, do nothing
@@ -170,10 +192,10 @@ def acast(instance, *to_type_list, debug=False):
                 # a) dict -> obj -> str
                 # b) below
                 if from_type is dict:
-                    return {k: acast(v, *to_type_list, debug=debug) for k, v in instance.items()}
+                    return {k: acast(v, *to_type_list, debug=debug, **kwargs) for k, v in instance.items()}
 
                 if from_type is list:
-                    return [acast(v, *to_type_list, debug=debug) for v in instance]
+                    return [acast(v, *to_type_list, debug=debug, **kwargs) for v in instance]
 
             if from_type not in __g_mappings__:
                 raise ValueError(f"Mapping from {from_type} not found")

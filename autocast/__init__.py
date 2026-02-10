@@ -7,10 +7,11 @@ from .core import (
     acaster,
     acast,
     add_acast_if_supported,
+    remove_acast,
     __g_mappings__,
 )
 
-__all__ = ["add_acast", "acaster", "acast", "add_acast_if_supported"]
+__all__ = ["add_acast", "acaster", "acast", "add_acast_if_supported", "remove_acast"]
 
 def _register_all_backends():
     """Import all backend cast modules (casts_*.py) to register their casts."""
