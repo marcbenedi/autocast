@@ -1,3 +1,10 @@
+"""
+core.py
+
+This module contains the core logic for the autocast library, including the graph-based
+casting mechanism and the registration of casting functions.
+"""
+
 import importlib
 from collections import defaultdict, deque
 from loguru import logger
@@ -5,7 +12,16 @@ from loguru import logger
 __g_mappings__ = defaultdict(dict)
 
 def __find_path__(from_type, to_type):
-    """Find a path from one type to another using BFS."""
+    """
+    Find a path from one type to another using Breadth-First Search (BFS).
+
+    Args:
+        from_type (type): The source type.
+        to_type (type): The target type.
+
+    Returns:
+        list[type] or None: A list of types representing the path, or None if no path exists.
+    """
     queue = deque([(from_type, [from_type])])
     visited = set()
 
@@ -33,7 +49,22 @@ def __find_path__(from_type, to_type):
 
 
 def add_acast(from_type, to_type, function):
-    """Register a function that casts from one type to another."""
+    """
+    Registers a function that casts from one type to another.
+
+    Args:
+        from_type (type): The source type (input).
+        to_type (type): The target type (output).
+        function (callable): The function that performs the casting. It must accept
+            an instance of ``from_type`` and return an instance of ``to_type``.
+
+    Examples:
+        Registering a cast from ``int`` to ``str``:
+
+        >>> add_acast(int, str, lambda x: str(x))
+        >>> acast(10, str)
+        '10'
+    """
     if to_type in __g_mappings__[from_type]:
         # raise ValueError(f"Mapping {from_type} - {to_type} already exists")
         logger.debug(f"Overwriting existing cast: {from_type} -> {to_type}")
@@ -44,8 +75,20 @@ def acaster(from_type, to_type):
     """Decorator for a function that casts from one type to another.
 
     Args:
-        from_type (_type_): _description_
-        to_type (_type_): _description_
+        from_type (type): The source class/type you are converting from.
+        to_type (type): The target class/type you are converting to.
+        
+    Examples:
+        Registering a simple float-to-int caster:
+
+        .. code-block:: python
+
+            @acaster(float, int)
+            def float_to_int(x):
+                return int(x)
+
+            # usage
+            result = acast(3.5, int)  # returns 3
     """
 
     def decorator(func):
@@ -63,6 +106,30 @@ def acaster(from_type, to_type):
 
 
 def acast(instance, *to_type_list, debug=False):
+    """
+    Casts an instance to one of the target types using the shortest available path.
+
+    If the instance is a list or dict and no direct path exists, it attempts to
+    cast the elements recursively.
+
+    Args:
+        instance (Any): The object to be cast.
+        *to_type_list (type): One or more target types. The function tries to cast
+            to the first type for which a path exists.
+        debug (bool, optional): If True, prints debug information about the casting path.
+
+    Returns:
+        Any: The cast object.
+
+    Raises:
+        ValueError: If no casting path is found to any of the target types.
+
+    Examples:
+        >>> acast("123", int)
+        123
+        >>> acast(["1", "2"], int)
+        [1, 2]
+    """
     from_type = instance.__class__
 
     if debug:
@@ -117,6 +184,24 @@ def acast(instance, *to_type_list, debug=False):
     return instance
 
 def add_acast_if_supported(lib1, lib2, t1, t2, f):
+    """
+    Registers a cast between types from two libraries only if both are installed.
+
+    This is useful for optional dependencies (e.g., numpy to torch) without
+    forcing the user to install them.
+
+    Args:
+        lib1 (str): The name of the source library (e.g., "numpy").
+        lib2 (str): The name of the target library (e.g., "torch").
+        t1 (str): The name of the source type inside lib1 (e.g., "ndarray").
+        t2 (str): The name of the target type inside lib2 (e.g., "Tensor").
+        f (callable): The function that performs the cast.
+    Examples:
+        Registering a cast from NumPy array to PyTorch Tensor:
+
+        >>> # This will only run if user has both numpy and torch installed
+        >>> add_acast_if_supported("numpy", "torch", "ndarray", "Tensor", torch.from_numpy)
+    """
     try:
         lib1 = importlib.import_module(lib1)
         lib2 = importlib.import_module(lib2)

@@ -151,16 +151,30 @@ To release a new version of `acaster`:
 
 1. Bump Version: Update `version = "x.y.z"` in `pyproject.toml`.
 2. Tag Release:
-```bash
-git tag v0.x.y
-git push origin --tags
-```
-3. Build & Upload:
-```bash
-rm -rf dist/
-python -m build
-twine upload dist/*
-```
+    ```bash
+    git tag v0.x.y
+    git push origin --tags
+    ```
+ 3. Build & Upload:
+    ```bash
+    rm -rf dist/
+    python -m build
+    twine upload dist/*
+    ```
+
+### Building the Documentation
+
+To build the documentation locally:
+
+1. Navigate to the `docs/` directory:
+   ```bash
+   cd docs
+   ```
+2. Build the HTML site:
+    ```bash
+    make html
+    ```
+3. Open the generated documentation: Open the file docs/build/html/index.html in your web browser.
 
 ## 📄 License
 Distributed under the MIT License. See [LICENSE](https://github.com/marcbenedi/autocast/blob/main/LICENSE) for more information.

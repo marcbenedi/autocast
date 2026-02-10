@@ -1,3 +1,9 @@
+"""
+casts_omegaconf.py
+
+This module provides casting functions for converting OmegaConf objects to native Python types.
+"""
+
 from .core import add_acast
 
 try:

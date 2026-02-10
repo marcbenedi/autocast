@@ -12,7 +12,7 @@ from .core import (
 
 __all__ = ["add_acast", "acaster", "acast", "add_acast_if_supported"]
 
-def register_all_backends():
+def _register_all_backends():
     """Import all backend cast modules (casts_*.py) to register their casts."""
     package_dir = pathlib.Path(__file__).parent
 
@@ -28,4 +28,4 @@ def register_all_backends():
                 logger.warning(f"Failed to import module: {mod_name}")
                 pass
             
-register_all_backends()
+_register_all_backends()
